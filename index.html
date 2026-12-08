@@ -3,12 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The text on the browser tab. -->
   <title>KPop Demon Hunters Daily</title>
+  <!-- The headings font, from Google Fonts. To use another font, change family=... here (on every page)
+       and --display at the top of css/style.css. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+  <!-- The site's look: colours, fonts, sizes (css/style.css). -->
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- Top bar: the site name (links to the home page) and a link to each game.
+       aria-current="page" marks the page you're on (it gets highlighted).
+       A new page needs a link here on every page. -->
   <header class="site-header">
     <a class="brand" href="index.html">KPop Demon Hunters <span>Daily</span></a>
     <nav class="site-nav">
@@ -20,15 +27,23 @@
       <a href="emoji.html">Emoji</a>
     </nav>
   </header>
+  <!-- The page content. -->
   <main>
+    <!-- The page title and the line under it. js/common.js puts the puzzle number into the empty
+         data-puzzle-no span (#12, or ∞ in Infinite mode) and adds the Daily | Infinite switch under the line. -->
     <h1 class="game-title">KPop Demon Hunters Daily</h1>
     <p class="game-sub">Five new puzzles every day · Puzzle <span data-puzzle-no></span></p>
+    <!-- The game cards, filled in by the script at the bottom of this page. -->
     <div class="hub" id="hub"></div>
   </main>
 
+  <!-- Scripts, in this order: the game data (made by build.py), the shared helpers,
+       then the code for this page. -->
   <script src="data/generated.js"></script>
   <script src="js/common.js"></script>
   <script>
+    // The cards on the home page, in this order. id = the name the game's progress is saved under,
+    // href = its page, icon = the emoji shown when there's no card picture, name + desc = the card's text.
     const games = [
       { id: 'character', href: 'character.html', icon: '🗡️', name: 'Character', desc: 'Guess the character. Each guess shows which traits match.' },
       { id: 'quote', href: 'quote.html', icon: '💬', name: 'Who Said It?', desc: 'Read a line from the movie and name who said it. Easy and Hard modes.' },
@@ -36,11 +51,17 @@
       { id: 'picture', href: 'picture.html', icon: '🔍', name: 'Picture', desc: 'Name the character from a zoomed-in picture.' },
       { id: 'emoji', href: 'emoji.html', icon: '😀', name: 'Emoji', desc: 'Name the character from emojis. Each miss reveals another.' },
     ];
+    // Where the cards go (the empty hub box above).
     const hub = document.getElementById('hub');
+    // The status line at the bottom of a card: not played, solved, missed or in progress.
     const describe = (s) => (!s ? 'Not played yet' : s.done ? (s.won ? 'Solved today ✓' : 'Missed today ✗') : 'In progress…');
+    // Build one card per game.
     for (const g of games) {
       let status, cls = '';
-      if (g.id === 'quote') {
+      // Infinite mode: no daily progress to show.
+      if (KDH.infinite) {
+        status = 'Infinite: play as many as you like';
+      } else if (g.id === 'quote') {
         // Easy and Hard are tracked separately.
         const mark = (s) => (!s ? '–' : s.done ? (s.won ? '✓' : '✗') : '…');
         status = `Easy ${mark(KDH.load('quote-easy'))}  ·  Hard ${mark(KDH.load('quote-hard'))}`;
@@ -51,6 +72,7 @@
       }
       // A picture in assets/site/card-<game>.png replaces the emoji icon.
       const img = KDH.siteImage(`card-${g.id}`);
+      // The card: a link to the game (keeping any ?date= or ?mode= from this page's address).
       hub.append(
         KDH.el('a', { class: `hub-card ${img ? 'has-img' : ''}`, href: g.href + location.search },
           img

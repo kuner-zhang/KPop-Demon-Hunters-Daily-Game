@@ -1,57 +1,77 @@
+/* =====================================================================================
+   The look of every page: colours, fonts, sizes and spacing.
+   How to read it: each block starts with a "selector" saying WHAT it styles
+     .name   = elements with class="name" (classes are set in the .html files and js/*.js)
+     #name   = the element with id="name"
+     a, body = every element of that kind
+   and inside { } come the settings: "property: value;".
+   Handy units: px = pixels; rem = times the normal text size (1rem ≈ 16px);
+   % = part of the space available; vw = part of the window's width.
+   Colours: #rrggbb (hex), or rgb(red green blue / opacity) where opacity goes from 0 to 1.
+   ===================================================================================== */
+
+/* ---------- Colours and fonts used everywhere ----------
+   Change a colour here and it changes on every page. Elsewhere in this file they're used
+   as var(--name), e.g. var(--accent). */
 :root {
-  --bg: #0f0a1e;
-  --bg-2: #170f2c;
-  --surface: #1f1438;
-  --surface-2: #2a1b4a;
-  --line: #3d2a66;
-  --text: #f3ecff;
-  --muted: #b4a6d0;
-  --accent: #ff5fb0;
-  --accent-ink: #2a0518;
-  --green: #3e9b58;
-  --yellow: #c99a1e;
-  --red: #b0443c;
-  --radius: 12px;
-  --font: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
-  --display: 'Black Han Sans', 'Arial Black', Impact, sans-serif;
+  --bg: #0f0a1e; /* page background (bottom) */
+  --bg-2: #170f2c; /* page background (top) */
+  --surface: #1f1438; /* cards, panels, boxes */
+  --surface-2: #2a1b4a; /* slightly lighter boxes (buttons, highlighted suggestion) */
+  --line: #3d2a66; /* borders and lines */
+  --text: #f3ecff; /* normal text */
+  --muted: #b4a6d0; /* grey, less important text */
+  --accent: #ff5fb0; /* the highlight colour: main buttons, links, active tab, answers */
+  --accent-ink: #2a0518; /* text drawn on top of the accent colour */
+  --green: #3e9b58; /* match / correct */
+  --yellow: #c99a1e; /* partial match */
+  --red: #b0443c; /* no match / wrong */
+  --radius: 12px; /* how rounded the corners of cards and panels are */
+  --font: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; /* normal text font */
+  --display: 'Black Han Sans', 'Arial Black', Impact, sans-serif; /* headings font (loaded by the <link> in each .html file) */
 }
 
-* { box-sizing: border-box; }
-html { color-scheme: dark; }
+/* ---------- Basics for the whole page ---------- */
+* { box-sizing: border-box; } /* sizes include padding and border (makes layout predictable) */
+html { color-scheme: dark; } /* tells the browser the site is dark (scrollbars, form controls) */
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100vh; /* at least as tall as the window */
   font-family: var(--font);
   color: var(--text);
+  /* The background: a purple glow at the top centre, over a dark gradient.
+     #3a1d6b = glow colour; 1200px 600px = glow size; 70% = where it fades out. */
   background:
     radial-gradient(1200px 600px at 50% -200px, #3a1d6b 0%, transparent 70%),
     linear-gradient(180deg, var(--bg-2), var(--bg) 60%);
   background-color: var(--bg);
-  line-height: 1.5;
+  line-height: 1.5; /* space between lines of text */
 }
 /* Background picture from assets/site/. The gradient on top darkens it so text stays readable:
    raise or lower the two numbers (0 = no darkening, 1 = fully dark). */
 body.has-bg {
   background-image:
-    linear-gradient(rgb(15 10 30 / .70), rgb(15 10 30 / .88)),
+    linear-gradient(rgb(15 10 30 / .70), rgb(15 10 30 / .88)), /* .70 = top of the page, .88 = bottom */
     var(--bg-image);
-  background-size: cover;
+  background-size: cover; /* fill the whole window (cropping the picture if needed) */
   background-position: center;
-  background-attachment: fixed;
+  background-attachment: fixed; /* the picture stays still while the page scrolls */
 }
-a { color: var(--accent); }
-[hidden] { display: none !important; }
+a { color: var(--accent); } /* links */
+[hidden] { display: none !important; } /* anything marked hidden really is hidden */
 
 /* ---------- Layout ---------- */
+/* The bar at the top: site name on the left, page links on the right. */
 .site-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  max-width: 980px;
-  margin: 0 auto;
-  padding: 18px 16px 8px;
+  max-width: 980px; /* how wide the page content can get */
+  margin: 0 auto; /* centred */
+  padding: 18px 16px 8px; /* space inside: top, sides, bottom */
 }
+/* The site name ("KPop Demon Hunters Daily") at the top left. */
 .brand {
   font-family: var(--display);
   font-weight: 700;
@@ -63,7 +83,8 @@ a { color: var(--accent); }
 .brand span { color: #ffcf4d; } /* gold */
 .brand { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
 .site-header { flex-wrap: wrap; }
-.brand-logo { height: 40px; width: auto; display: block; }
+.brand-logo { height: 40px; width: auto; display: block; } /* the logo from assets/site/ */
+/* The page links (Home, Character, Quote...). */
 .site-nav { display: flex; gap: 4px; flex-wrap: wrap; }
 .site-nav a {
   color: var(--muted);
@@ -72,25 +93,28 @@ a { color: var(--accent); }
   border-radius: 8px;
   font-size: .9rem;
 }
-.site-nav a:hover { color: var(--text); background: var(--surface); }
-.site-nav a[aria-current='page'] { color: var(--accent-ink); background: var(--accent); }
+.site-nav a:hover { color: var(--text); background: var(--surface); } /* mouse over a link */
+.site-nav a[aria-current='page'] { color: var(--accent-ink); background: var(--accent); } /* the page you're on */
 
+/* The main content area of every page. */
 main {
   max-width: 980px;
   margin: 0 auto;
   padding: 8px 16px 64px;
 }
+/* The big page title ("Character", "Who Said It?"...). */
 .game-title {
   text-align: center;
   margin: 18px 0 4px;
   font-family: var(--display);
-  font-size: clamp(1.6rem, 4vw, 2.3rem);
+  font-size: clamp(1.6rem, 4vw, 2.3rem); /* grows with the window, between 1.6rem and 2.3rem */
   letter-spacing: .04em;
 }
-.game-sub { text-align: center; color: var(--muted); margin: 0 0 22px; }
-.mono { font-family: ui-monospace, Consolas, monospace; }
+.game-sub { text-align: center; color: var(--muted); margin: 0 0 22px; } /* the line under the title */
+.mono { font-family: ui-monospace, Consolas, monospace; } /* fixed-width text (the countdown) */
 
 /* ---------- Buttons ---------- */
+/* Every button (class="btn"). */
 .btn {
   appearance: none;
   border: 1px solid var(--line);
@@ -108,10 +132,12 @@ main {
   gap: 8px;
 }
 .btn:hover:not(:disabled) { border-color: var(--accent); }
-.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn:disabled { opacity: .5; cursor: not-allowed; } /* greyed out */
+/* Main buttons (Guess, Share result, ▶): filled with the accent colour. */
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
-.btn.ghost { background: transparent; }
+.btn.ghost { background: transparent; } /* outline-only button (Skip) */
+/* Buttons that look like links ("Give up"). */
 .link-btn {
   background: none; border: 0; color: var(--muted); font: inherit; font-size: .9rem;
   text-decoration: underline; cursor: pointer; padding: 4px;
@@ -119,6 +145,7 @@ main {
 .link-btn:hover { color: var(--text); }
 
 /* ---------- Guess input + autocomplete ---------- */
+/* The guess box and its Guess button, side by side. */
 .guess {
   display: flex;
   gap: 8px;
@@ -126,6 +153,7 @@ main {
   margin: 0 auto 20px;
 }
 .guess-field { position: relative; flex: 1; }
+/* The text box itself. */
 .guess input {
   width: 100%;
   padding: 12px 14px;
@@ -137,33 +165,36 @@ main {
   border-radius: 10px;
   outline: none;
 }
-.guess input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgb(255 95 176 / .2); }
+.guess input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgb(255 95 176 / .2); } /* glow while typing */
+/* The suggestion list that drops down under the box. */
 .suggestions {
   position: absolute;
-  z-index: 20;
+  z-index: 20; /* drawn on top of everything below it */
   top: calc(100% + 4px);
   left: 0;
   right: 0;
   margin: 0;
   padding: 4px;
   list-style: none;
-  max-height: 280px;
+  max-height: 280px; /* taller lists scroll */
   overflow-y: auto;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 10px;
   box-shadow: 0 12px 30px rgb(0 0 0 / .45);
 }
+/* One suggestion. */
 .suggestions li {
   padding: 9px 12px;
   border-radius: 7px;
   cursor: pointer;
   color: var(--muted);
 }
-.suggestions li strong { color: var(--text); }
-.suggestions li.active, .suggestions li:hover { background: var(--surface-2); color: var(--text); }
-.suggestions li.empty { cursor: default; font-style: italic; }
+.suggestions li strong { color: var(--text); } /* the part you've typed */
+.suggestions li.active, .suggestions li:hover { background: var(--surface-2); color: var(--text); } /* highlighted one */
+.suggestions li.empty { cursor: default; font-style: italic; } /* "No matches" */
 .suggestions li.empty:hover { background: none; color: var(--muted); }
+/* The shake when you guess something that isn't a valid name. */
 .shake { animation: shake .35s; }
 @keyframes shake {
   20%, 60% { transform: translateX(-6px); }
@@ -177,6 +208,7 @@ main {
   border-radius: var(--radius);
   padding: 18px;
 }
+/* The "No songs yet..." style messages. */
 .empty-state {
   max-width: 560px;
   margin: 40px auto;
@@ -188,6 +220,7 @@ main {
 }
 .empty-state code { color: var(--text); }
 
+/* The result panel shown when a game ends. */
 .result {
   max-width: 560px;
   margin: 0 auto 24px;
@@ -198,15 +231,16 @@ main {
   border: 2px solid var(--line);
   animation: pop .35s ease-out;
 }
-.result.won { border-color: var(--green); }
-.result.lost { border-color: var(--red); }
+.result.won { border-color: var(--green); } /* green border when you won */
+.result.lost { border-color: var(--red); } /* red border when you lost */
 .result h2 { margin: 0 0 6px; font-family: var(--display); }
 .result p { margin: 6px 0; }
-.result .answer { font-size: 1.3rem; font-weight: 700; color: var(--accent); }
-.result-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
-.result .next { color: var(--muted); font-size: .9rem; margin-top: 12px; }
+.result .answer { font-size: 1.3rem; font-weight: 700; color: var(--accent); } /* the answer's name */
+.result-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; } /* its buttons */
+.result .next { color: var(--muted); font-size: .9rem; margin-top: 12px; } /* "Next puzzle in..." */
 @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
 
+/* The small pop-up message at the bottom ("Copied to clipboard"). */
 .toast {
   position: fixed;
   left: 50%;
@@ -224,6 +258,7 @@ main {
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+/* "Chips": the little rounded labels listing wrong guesses (red) and the right one (green). */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 0 0 18px; }
 .chip {
   padding: 5px 11px;
@@ -234,15 +269,18 @@ main {
 }
 .chip.ok { background: rgb(62 155 88 / .2); border-color: var(--green); }
 
+/* "3 guesses" / "2 guesses left" under the guess box. */
 .counter { text-align: center; color: var(--muted); margin: -8px 0 16px; font-size: .95rem; }
 
 /* ---------- Hub ---------- */
+/* The home page's game cards: as many per row as fit, each at least 170px wide. */
 .hub {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 14px;
   margin-top: 10px;
 }
+/* One game card. */
 .hub-card {
   display: flex;
   flex-direction: column;
@@ -256,24 +294,26 @@ main {
   border-radius: var(--radius);
   transition: transform .15s, border-color .15s;
 }
-.hub-card:hover { transform: translateY(-3px); border-color: var(--accent); }
-.hub-card .icon { font-size: 1.8rem; line-height: 1; }
+.hub-card:hover { transform: translateY(-3px); border-color: var(--accent); } /* lifts on mouse over */
+.hub-card .icon { font-size: 1.8rem; line-height: 1; } /* the emoji icon */
+/* A card with a picture from assets/site/ (card-<game>.png): the picture fills the top. */
 .hub-card.has-img { padding-top: 0; overflow: hidden; }
 .hub-card .card-img {
   display: block;
   width: calc(100% + 40px);
   margin: 0 -20px 4px;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 9; /* picture shape: 16 wide by 9 tall */
   object-fit: cover;
   border-bottom: 1px solid var(--line);
 }
-.hub-card h2 { margin: 6px 0 0; font-family: var(--display); font-size: 1.2rem; }
-.hub-card p { margin: 0; color: var(--muted); font-size: .93rem; }
-.hub-card .status { margin-top: auto; font-size: .85rem; font-weight: 600; color: var(--muted); }
+.hub-card h2 { margin: 6px 0 0; font-family: var(--display); font-size: 1.2rem; } /* game name */
+.hub-card p { margin: 0; color: var(--muted); font-size: .93rem; } /* description */
+.hub-card .status { margin-top: auto; font-size: .85rem; font-weight: 600; color: var(--muted); } /* "Not played yet" */
 .hub-card .status.won { color: #7fd497; }
 .hub-card .status.lost { color: #ec8a82; }
 
 /* ---------- Character game ---------- */
+/* The Match / Partial match / No match key above the board. */
 .legend { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin-bottom: 16px; }
 .legend span::before {
   content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px;
@@ -282,9 +322,11 @@ main {
 .legend .y::before { background: var(--yellow); }
 .legend .r::before { background: var(--red); }
 
+/* The board of guesses. It scrolls sideways on narrow screens. */
 .board-scroll { overflow-x: auto; padding-bottom: 6px; }
 .board { display: grid; gap: 6px; min-width: max-content; margin: 0 auto; width: fit-content; }
-.board-row { display: grid; gap: 6px; grid-template-columns: repeat(var(--cols), 104px); }
+.board-row { display: grid; gap: 6px; grid-template-columns: repeat(var(--cols), 104px); } /* 104px = width of each box */
+/* The column names above the board. */
 .board-head div {
   font-size: .75rem;
   text-transform: uppercase;
@@ -294,8 +336,9 @@ main {
   padding: 0 4px 4px;
   border-bottom: 2px solid var(--line);
 }
+/* One box on the board. */
 .cell {
-  min-height: 76px;
+  min-height: 76px; /* box height */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -309,17 +352,34 @@ main {
   color: #fff;
   text-shadow: 0 1px 2px rgb(0 0 0 / .4);
 }
-.cell.name { background: var(--surface-2); border: 1px solid var(--line); }
+/* Name box: picture + name, no match colour. */
+.cell.name { flex-direction: column; gap: 4px; background: transparent; text-shadow: none; color: var(--text); }
+.cell.name span:not(.portrait) { font-size: .8rem; } /* the name under the picture */
+/* The character's picture (from assets/portraits/) in the name box. */
+.portrait {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  object-fit: cover; /* crop to fill the square */
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+/* Initials shown instead when there's no picture. */
+.portrait.initials { display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 1.2rem; color: var(--muted); }
+/* The match colours. */
 .cell.green { background: var(--green); }
 .cell.yellow { background: var(--yellow); }
 .cell.red { background: var(--red); }
+/* New boxes flip over into view (.45s = how long each flip takes). */
 .cell.reveal { opacity: 0; transform: rotateX(90deg); animation: flip-in .45s ease-out forwards; }
 @keyframes flip-in { to { opacity: 1; transform: none; } }
 
+/* The clue box ("Clue: something they say"). */
 .hint.clue { max-width: 560px; margin: 0 auto 16px; text-align: center; }
 .hint.clue q { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 1.05rem; }
 
 /* ---------- Quote game ---------- */
+/* A pill-shaped switch: the Easy / Hard buttons (and the Daily / Infinite switch). */
 .mode-toggle {
   display: flex;
   width: fit-content;
@@ -342,7 +402,12 @@ main {
   cursor: pointer;
 }
 .mode-toggle button:hover { color: var(--text); }
-.mode-toggle button.active { background: var(--accent); color: var(--accent-ink); }
+.mode-toggle button.active { background: var(--accent); color: var(--accent-ink); } /* the selected one */
+/* Daily | Infinite switch (added by js/common.js under each page's subtitle) */
+.play-mode { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: -4px 0 18px; }
+.play-mode .mode-toggle { margin: 0; }
+.play-mode .mode-toggle button { padding: 5px 16px; font-size: .9rem; } /* a bit smaller than Easy / Hard */
+/* The card showing today's quote. */
 .quote-card {
   max-width: 680px;
   margin: 0 auto 22px;
@@ -353,11 +418,12 @@ main {
   font-style: italic;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-left: 4px solid var(--accent);
+  border-left: 4px solid var(--accent); /* the coloured stripe on the left */
   border-radius: var(--radius);
 }
-.quote-card::before { content: '\201C'; color: var(--accent); }
-.quote-card::after { content: '\201D'; color: var(--accent); }
+.quote-card::before { content: '\201C'; color: var(--accent); } /* opening quote mark “ */
+.quote-card::after { content: '\201D'; color: var(--accent); } /* closing quote mark ” */
+/* The two hint boxes, side by side. */
 .hints { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 680px; margin: 0 auto 20px; }
 .hint {
   padding: 12px 14px;
@@ -367,12 +433,14 @@ main {
   font-size: .92rem;
 }
 .hint b { display: block; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+/* An unlocked hint. */
 .hint.open { border-style: solid; border-color: var(--accent); color: var(--text); background: rgb(255 95 176 / .08); }
 .hint.open b { color: var(--accent); }
 .give-up { text-align: center; }
 
 /* ---------- Song game ---------- */
 .player { max-width: 560px; margin: 0 auto 20px; display: grid; gap: 14px; }
+/* The timeline bar. */
 .timeline {
   position: relative;
   height: 14px;
@@ -381,16 +449,18 @@ main {
   border: 1px solid var(--line);
   overflow: hidden;
 }
-.timeline .unlocked { position: absolute; inset: 0 auto 0 0; background: var(--surface-2); transition: width .3s; }
-.timeline .progress { position: absolute; inset: 0 auto 0 0; background: var(--accent); width: 0; }
-.timeline .tick { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--line); }
-.timeline-labels { position: relative; height: 18px; font-size: .72rem; color: var(--muted); }
+.timeline .unlocked { position: absolute; inset: 0 auto 0 0; background: var(--surface-2); transition: width .3s; } /* the part you can hear */
+.timeline .progress { position: absolute; inset: 0 auto 0 0; background: var(--accent); width: 0; } /* fills while playing */
+.timeline .tick { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--line); } /* level markers */
+.timeline-labels { position: relative; height: 18px; font-size: .72rem; color: var(--muted); } /* "0.5s 2s 5s..." */
 .timeline-labels span { position: absolute; transform: translateX(-50%); }
 .player-controls { display: flex; align-items: center; justify-content: center; gap: 12px; }
+/* The round ▶ button. */
 .play-btn {
   width: 64px; height: 64px; border-radius: 50%;
   font-size: 1.5rem; padding: 0;
 }
+/* The list of attempts (one row per level). */
 .attempts { display: grid; gap: 6px; max-width: 560px; margin: 0 auto 20px; }
 .attempt {
   padding: 9px 14px;
@@ -406,12 +476,12 @@ main {
 .attempt.skip { color: var(--muted); }
 .attempt.wrong { border-color: var(--red); background: rgb(176 68 60 / .15); }
 .attempt.right { border-color: var(--green); background: rgb(62 155 88 / .18); }
-.attempt.current { border-color: var(--accent); }
+.attempt.current { border-color: var(--accent); } /* the level you're on */
 .attempt small { margin-left: auto; color: var(--muted); font-size: .8rem; }
-.result audio { width: 100%; margin-top: 10px; }
+.result audio { width: 100%; margin-top: 10px; } /* the "listen" player in the result panel */
 
 /* ---------- Picture game ---------- */
-.picture-wrap { max-width: 420px; margin: 0 auto 16px; text-align: center; }
+.picture-wrap { max-width: 420px; margin: 0 auto 16px; text-align: center; } /* 420px = how big the picture shows */
 .picture-wrap canvas {
   width: 100%;
   height: auto;
@@ -420,6 +490,7 @@ main {
   background: #000;
   display: block;
 }
+/* The "5% 10% 15%..." zoom steps under the picture. */
 .zoom-steps { display: flex; justify-content: center; gap: 6px; margin: 10px 0 0; flex-wrap: wrap; }
 .zoom-steps span {
   font-size: .8rem;
@@ -428,8 +499,8 @@ main {
   border: 1px solid var(--line);
   color: var(--muted);
 }
-.zoom-steps span.used { background: rgb(176 68 60 / .2); border-color: var(--red); color: var(--text); }
-.zoom-steps span.now { border-color: var(--accent); color: var(--accent); }
+.zoom-steps span.used { background: rgb(176 68 60 / .2); border-color: var(--red); color: var(--text); } /* used up */
+.zoom-steps span.now { border-color: var(--accent); color: var(--accent); } /* current zoom */
 
 /* ---------- Emoji game ---------- */
 .emoji-row {
@@ -439,18 +510,20 @@ main {
   flex-wrap: wrap;
   margin: 4px auto 18px;
 }
+/* One emoji tile. */
 .emoji {
   width: 76px;
   height: 76px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2.6rem;
+  font-size: 2.6rem; /* emoji size */
   line-height: 1;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
 }
+/* A tile not revealed yet ("?"). */
 .emoji.hidden {
   font-size: 1.4rem;
   font-weight: 700;
@@ -458,12 +531,13 @@ main {
   background: var(--bg);
   border-style: dashed;
 }
-.emoji.pop { animation: pop .35s ease-out; }
+.emoji.pop { animation: pop .35s ease-out; } /* a newly revealed emoji */
 
+/* ---------- Phones and narrow windows (600px wide or less) ---------- */
 @media (max-width: 600px) {
   .emoji { width: 58px; height: 58px; font-size: 2rem; }
   .site-header { flex-direction: column; align-items: flex-start; }
-  .hints { grid-template-columns: 1fr; }
-  .board-row { grid-template-columns: repeat(var(--cols), 88px); }
+  .hints { grid-template-columns: 1fr; } /* hints stacked instead of side by side */
+  .board-row { grid-template-columns: repeat(var(--cols), 88px); } /* narrower board boxes */
   .cell { min-height: 64px; font-size: .8rem; }
 }

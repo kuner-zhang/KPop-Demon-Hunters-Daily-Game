@@ -11,12 +11,14 @@ It reads:
     data/quote_hints.csv     hints for the quote game
     assets/songs/            audio files (song game)
     assets/pictures/<Name>/  pictures of each character (picture game)
+    assets/portraits/        one picture per character (character game's name box)
     data/emojis.txt          emojis for each character (emoji game)
     assets/site/             website images: background, logo, home-page cards
 
 and writes everything the website needs into data/generated.js.
 """
 
+# Tools that come with Python: reading CSV files, writing JSON, text patterns, exiting, file paths.
 import csv
 import json
 import re
@@ -28,11 +30,14 @@ MIN_QUOTE_WORDS = 4  # script lines shorter than this are never picked as the da
 MULTI_VALUE_SEPARATOR = "/"  # "Purple / Black" in characters.csv = two values
 # ---------------------------------------------------------------------------------------
 
+# Where everything is, relative to this file's folder.
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 SONGS_DIR = ROOT / "assets" / "songs"
 PICTURES_DIR = ROOT / "assets" / "pictures"
+PORTRAITS_DIR = ROOT / "assets" / "portraits"
 SITE_DIR = ROOT / "assets" / "site"
+# The game pages (used for the card-<game> and background-<game> image names).
 GAMES = ["character", "quote", "song", "picture", "emoji"]
 EMOJIS_PER_DAY = 5  # keep in step with EMOJI_COUNT in js/emoji.js
 # File names (without extension) recognised in assets/site/
@@ -41,11 +46,14 @@ SITE_IMAGE_NAMES = (
     + [f"card-{g}" for g in GAMES]
     + [f"background-{g}" for g in ["home"] + GAMES]
 )
+# The file this script writes. The website loads it; don't edit it by hand.
 OUT = DATA / "generated.js"
 
+# File types that count as songs and as pictures. Add an extension here to allow another type.
 AUDIO_EXT = {".mp3", ".wav", ".ogg", ".m4a", ".aac", ".flac", ".opus", ".webm"}
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".avif", ".bmp"}
 
+# Problems found while reading the files. They're all printed at the end.
 warnings = []
 
 
@@ -53,6 +61,8 @@ def warn(msg):
     warnings.append(msg)
 
 
+# Reads a text file. Tries UTF-8 first (what most editors save), then the older Windows
+# encoding Excel sometimes uses, so special characters come out right either way.
 def read_text(path):
     raw = path.read_bytes()
     for enc in ("utf-8-sig", "cp1252"):
@@ -63,12 +73,14 @@ def read_text(path):
     return raw.decode("utf-8", errors="replace")
 
 
+# Reads a CSV file into (header row, other rows). Empty rows are skipped, extra spaces
+# trimmed, and every row padded or cut to the same number of columns as the header.
 def read_csv(path):
     if not path.exists():
         warn(f"{path.relative_to(ROOT)} not found")
         return [], []
     rows = list(csv.reader(read_text(path).splitlines()))
-    rows = [r for r in rows if any(c.strip() for c in r)]
+    rows = [r for r in rows if any(c.strip() for c in r)]  # drop empty rows
     if not rows:
         return [], []
     header = [h.strip() for h in rows[0]]
@@ -79,17 +91,23 @@ def read_csv(path):
     return header, body
 
 
+# "RUMI / RUMI JR" -> ["RUMI", "RUMI JR"]
 def split_values(value):
     return [v.strip() for v in value.split(MULTI_VALUE_SEPARATOR) if v.strip()]
 
 
 # ---- Characters ------------------------------------------------------------------------
+# Reads data/characters.csv. Returns:
+#  - the box names and every character with their details (for the character game), and
+#  - `lookup`: every name and script name in lower case -> the character's real name.
+#    The other files (script, hints, emojis, picture folders) use it to match names.
 def build_characters():
     header, rows = read_csv(DATA / "characters.csv")
     if not header:
         return {"attributes": [], "list": []}, {}
     # First column is the name. Columns starting with "_" are hidden (not shown as boxes).
     attr_cols = [i for i, h in enumerate(header) if i > 0 and h and not h.startswith("_")]
+    # The "_Script Names" column (other names a character goes by), if there is one.
     alias_col = next((i for i, h in enumerate(header) if h.lower() == "_script names"), None)
 
     chars, seen = [], set()
@@ -97,16 +115,18 @@ def build_characters():
     for r in rows:
         name = r[0]
         if not name:
-            continue
+            continue  # row with no name: skip it
         if name.lower() in seen:
             warn(f"characters.csv: duplicate character '{name}' (keeping the first one)")
             continue
         seen.add(name.lower())
+        # The character and their value for each box.
         chars.append({"name": name, "attrs": {header[i]: r[i] for i in attr_cols}})
         lookup[name.lower()] = name
         if alias_col is not None:
             for alias in split_values(r[alias_col]):
                 lookup.setdefault(alias.lower(), name)
+        # Warn about blank boxes.
         for i in attr_cols:
             if not r[i]:
                 warn(f"characters.csv: '{name}' has no value for '{header[i]}'")
@@ -114,10 +134,13 @@ def build_characters():
 
 
 # ---- Script / quotes -------------------------------------------------------------------
+# A spoken line: "SPEAKER: words" (the speaker part can't start with # and is at most 60 characters).
 LINE_RE = re.compile(r"^([^:#][^:]{0,59}):\s*(.+)$")
+# The difficulty after the speaker's name: "RUMI, e". Add a letter inside [ehb] to allow a new difficulty.
 DIFFICULTY_RE = re.compile(r"^(.*?)\s*,\s*([ehb])$", re.IGNORECASE)
 
 
+# Reads data/script.txt into a list of quotes: { speaker, text, difficulty }.
 def build_quotes(lookup):
     path = DATA / "script.txt"
     if not path.exists():
@@ -128,10 +151,10 @@ def build_quotes(lookup):
     for line in read_text(path).splitlines():
         line = line.strip()
         if not line or line.startswith("#"):
-            continue
+            continue  # blank line or comment
         m = LINE_RE.match(line)
         if not m:
-            continue
+            continue  # not "SPEAKER: words" (a scene heading or stage direction)
         speaker, text = m.group(1).strip(), m.group(2)
         # "NAME, e: line" = easy, "NAME, h: line" = hard, "NAME, b: line" = either (never both on one day).
         # No difficulty = only used for the character-game clue.
@@ -139,14 +162,17 @@ def build_quotes(lookup):
         difficulty = None
         if d:
             speaker, difficulty = d.group(1).strip(), d.group(2).lower()
+        # Remove (parentheticals) and [brackets], extra spaces, and quote marks around the line.
         text = re.sub(r"\([^)]*\)|\[[^\]]*\]", "", text)
         text = re.sub(r"\s+", " ", text).strip().strip('"').strip()
         if len(text.split()) < MIN_QUOTE_WORDS:
-            continue
+            continue  # too short
+        # Match the speaker to a character (by name or script name).
         canonical = lookup.get(speaker.lower())
         if not canonical:
             unknown[speaker] = unknown.get(speaker, 0) + 1
             continue
+        # Skip a line if the same person says the exact same thing again.
         key = (canonical, text.lower())
         if key in seen:
             continue
@@ -154,6 +180,7 @@ def build_quotes(lookup):
         if not difficulty:
             no_difficulty += 1
         quotes.append({"speaker": canonical, "text": text, "difficulty": difficulty})
+    # Warnings about the script as a whole.
     if no_difficulty:
         warn(
             f"script.txt: {no_difficulty} line(s) have no ', e', ', h' or ', b' after the name — they're only "
@@ -175,6 +202,7 @@ def build_quotes(lookup):
     return quotes
 
 
+# Reads data/quote_hints.csv: character name -> [hint 1, hint 2].
 def build_hints(lookup):
     header, rows = read_csv(DATA / "quote_hints.csv")
     hints = {}
@@ -190,17 +218,20 @@ def build_hints(lookup):
 
 
 # ---- Songs -----------------------------------------------------------------------------
+# A song's title is its file name without the track number.
 def song_title(stem):
     # "01 - Song Name" / "01. Song Name" / "1_Song Name" -> "Song Name"
     return re.sub(r"^\s*\d+\s*[-._)]*\s*", "", stem).strip() or stem
 
 
+# Lists the audio files in assets/songs/: [{ title, file }].
 def build_songs():
     songs = []
     if SONGS_DIR.exists():
         for f in sorted(SONGS_DIR.iterdir()):
             if f.is_file() and f.suffix.lower() in AUDIO_EXT:
                 songs.append({"title": song_title(f.stem), "file": f.relative_to(ROOT).as_posix()})
+    # Warn if two files end up with the same title.
     titles = [s["title"].lower() for s in songs]
     for t in set(titles):
         if titles.count(t) > 1:
@@ -209,6 +240,7 @@ def build_songs():
 
 
 # ---- Pictures --------------------------------------------------------------------------
+# Lists the pictures in each assets/pictures/<Character Name>/ folder: name -> [files].
 def build_pictures(lookup):
     pictures = {}
     if not PICTURES_DIR.exists():
@@ -220,16 +252,40 @@ def build_pictures(lookup):
             if f.is_file() and f.suffix.lower() in IMAGE_EXT
         )
         if not files:
-            continue
+            continue  # empty folder
         canonical = lookup.get(folder.name.lower())
         if not canonical:
             warn(f"pictures: folder '{folder.name}' doesn't match any character in characters.csv")
-            canonical = folder.name
+            canonical = folder.name  # still used, under the folder's own name
         pictures.setdefault(canonical, []).extend(files)
     return pictures
 
 
+# ---- Portraits (character game) ------------------------------------------------------
+def build_portraits(lookup, names):
+    """assets/portraits/<Character Name>.png (any image type): shown in the character game's name box."""
+    portraits = {}
+    if PORTRAITS_DIR.exists():
+        for f in sorted(PORTRAITS_DIR.iterdir()):
+            if not f.is_file() or f.suffix.lower() not in IMAGE_EXT:
+                continue  # not a picture (e.g. README.txt)
+            canonical = lookup.get(f.stem.lower())
+            if not canonical:
+                warn(f"portraits: '{f.name}' doesn't match any character in characters.csv")
+                continue
+            if canonical in portraits:
+                warn(f"portraits: more than one picture for '{canonical}' (using {Path(portraits[canonical]).name})")
+                continue
+            portraits[canonical] = f.relative_to(ROOT).as_posix()
+    # Once some portraits exist, list the characters still missing one.
+    missing = [n for n in names if n not in portraits]
+    if missing and portraits:
+        warn(f"portraits: no picture yet for {', '.join(missing)} (their initials are shown instead)")
+    return portraits
+
+
 # ---- Emojis ----------------------------------------------------------------------------
+# Reads data/emojis.txt: character name -> their emojis (as one piece of text).
 def build_emojis(lookup):
     # The raw emoji text is passed through; the browser splits it into single emojis
     # (Python can't reliably split combined emojis like 🧙‍♀️ or 🏳️‍🌈 on its own).
@@ -241,15 +297,16 @@ def build_emojis(lookup):
     for line in read_text(path).splitlines():
         line = line.strip()
         if not line or line.startswith("#") or ":" not in line:
-            continue
+            continue  # blank line, comment, or no "NAME:"
         name, text = (s.strip() for s in line.split(":", 1))
         canonical = lookup.get(name.lower())
         if not canonical:
             warn(f"emojis.txt: '{name}' doesn't match any character")
             continue
-        text = re.sub(r"[\s,]+", " ", text).strip()
+        text = re.sub(r"[\s,]+", " ", text).strip()  # commas and extra spaces -> single spaces
         if not text:
             continue
+        # A character on two lines gets both lines' emojis.
         emojis[canonical] = (emojis.get(canonical, "") + " " + text).strip()
     for name, text in emojis.items():
         # Rough count (spaces separate emojis); the browser does the exact split.
@@ -260,6 +317,7 @@ def build_emojis(lookup):
 
 
 # ---- Website images (background, logo, home-page cards) ----------------------------------
+# Lists the images in assets/site/ by name (background, logo, card-song...).
 def build_site_images():
     images = {}
     if not SITE_DIR.exists():
@@ -267,7 +325,7 @@ def build_site_images():
     for f in sorted(SITE_DIR.iterdir()):
         if not (f.is_file() and f.suffix.lower() in IMAGE_EXT):
             continue
-        key = f.stem.lower()
+        key = f.stem.lower()  # the file name without its extension
         if key not in SITE_IMAGE_NAMES:
             warn(
                 f"site images: '{f.name}' isn't a recognised name, so it isn't used. "
@@ -281,24 +339,29 @@ def build_site_images():
     return images
 
 
+# Reads everything, writes data/generated.js, and prints a summary plus any warnings.
 def main():
     characters, lookup = build_characters()
     quotes = build_quotes(lookup)
+    # Everything the website needs, in one bundle (available to the pages as GAME_DATA).
     data = {
         "characters": characters,
         "quotes": quotes,
         "hints": build_hints(lookup),
         "songs": build_songs(),
         "pictures": build_pictures(lookup),
+        "portraits": build_portraits(lookup, [c["name"] for c in characters["list"]]),
         "emojis": build_emojis(lookup),
         "site": build_site_images(),
     }
+    # Write it as a small JavaScript file, so the pages can load it even when opened straight from disk.
     OUT.write_text(
         "// AUTO-GENERATED by build.py — do not edit by hand.\n"
         "// Edit the files in data/ and assets/, then run:  python build.py\n"
         "window.GAME_DATA = " + json.dumps(data, ensure_ascii=False, indent=1) + ";\n",
         encoding="utf-8",
     )
+    # The summary.
     print(f"Characters: {len(characters['list'])}  (boxes: {', '.join(characters['attributes']) or 'none'})")
     easy = sum(q["difficulty"] == "e" for q in quotes)
     hard = sum(q["difficulty"] == "h" for q in quotes)
@@ -307,9 +370,11 @@ def main():
           f"clue-only: {len(quotes) - easy - hard - both})")
     print(f"Hints:      {len(data['hints'])} character(s)")
     print(f"Songs:      {len(data['songs'])}")
+    print(f"Portraits:  {len(data['portraits'])} of {len(characters['list'])} character(s)")
     print(f"Pictures:   {sum(len(v) for v in data['pictures'].values())} across {len(data['pictures'])} character(s)")
     print(f"Emojis:     {len(data['emojis'])} character(s)")
     print(f"Site images: {', '.join(data['site']) or 'none'}")
+    # Every warning collected along the way.
     if warnings:
         print(f"\n{len(warnings)} warning(s):")
         for w in warnings:
@@ -317,5 +382,6 @@ def main():
     print(f"\nWrote {OUT.relative_to(ROOT)}")
 
 
+# Run main() when this file is run with "python build.py".
 if __name__ == "__main__":
     sys.exit(main())

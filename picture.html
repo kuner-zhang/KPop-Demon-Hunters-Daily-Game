@@ -3,12 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The text on the browser tab. -->
   <title>Picture · KPop Demon Hunters Daily</title>
+  <!-- The headings font, from Google Fonts. To use another font, change family=... here (on every page)
+       and --display at the top of css/style.css. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+  <!-- The site's look: colours, fonts, sizes (css/style.css). -->
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- Top bar: the site name (links to the home page) and a link to each game.
+       aria-current="page" marks the page you're on (it gets highlighted).
+       A new page needs a link here on every page. -->
   <header class="site-header">
     <a class="brand" href="index.html">KPop Demon Hunters <span>Daily</span></a>
     <nav class="site-nav">
@@ -20,13 +27,20 @@
       <a href="emoji.html">Emoji</a>
     </nav>
   </header>
+  <!-- The page content. -->
   <main>
+    <!-- The page title and the line under it. js/common.js puts the puzzle number into the empty
+         data-puzzle-no span (#12, or ∞ in Infinite mode) and adds the Daily | Infinite switch under the line. -->
     <h1 class="game-title">Picture <span class="mono" data-puzzle-no style="font-size:.5em;color:var(--muted)"></span></h1>
     <p class="game-sub">Who is this? Every wrong guess zooms the picture out.</p>
+    <!-- Empty boxes the game's script fills in: the result panel (hidden until the game ends)
+         and the game itself. -->
     <div id="result" hidden></div>
     <div id="game"></div>
   </main>
 
+  <!-- Scripts, in this order: the game data (made by build.py), the shared helpers,
+       then the code for this page. -->
   <script src="data/generated.js"></script>
   <script src="js/common.js"></script>
   <script src="js/picture.js"></script>

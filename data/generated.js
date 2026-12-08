@@ -6,7 +6,9 @@ window.GAME_DATA = {
    "Species",
    "Group",
    "Role",
-   "Gender"
+   "Gender",
+   "Colour",
+   "Fate"
   ],
   "list": [
    {
@@ -15,7 +17,9 @@ window.GAME_DATA = {
      "Species": "Half-demon",
      "Group": "HUNTR/X",
      "Role": "Hunter / Idol",
-     "Gender": "Female"
+     "Gender": "Female",
+     "Colour": "Purple",
+     "Fate": "Alive"
     }
    },
    {
@@ -24,7 +28,9 @@ window.GAME_DATA = {
      "Species": "Human",
      "Group": "HUNTR/X",
      "Role": "Hunter / Idol",
-     "Gender": "Female"
+     "Gender": "Female",
+     "Colour": "Red",
+     "Fate": "Alive"
     }
    },
    {
@@ -33,7 +39,9 @@ window.GAME_DATA = {
      "Species": "Human",
      "Group": "HUNTR/X",
      "Role": "Hunter / Idol",
-     "Gender": "Female"
+     "Gender": "Female",
+     "Colour": "",
+     "Fate": "Alive"
     }
    },
    {
@@ -42,7 +50,9 @@ window.GAME_DATA = {
      "Species": "Demon",
      "Group": "Saja Boys",
      "Role": "Demon / Idol",
-     "Gender": "Male"
+     "Gender": "Male",
+     "Colour": "",
+     "Fate": "Dead"
     }
    },
    {
@@ -51,7 +61,9 @@ window.GAME_DATA = {
      "Species": "Demon",
      "Group": "Saja Boys",
      "Role": "Demon / Idol",
-     "Gender": "Male"
+     "Gender": "Male",
+     "Colour": "",
+     "Fate": ""
     }
    },
    {
@@ -60,7 +72,9 @@ window.GAME_DATA = {
      "Species": "Demon",
      "Group": "Saja Boys",
      "Role": "Demon / Idol",
-     "Gender": "Male"
+     "Gender": "Male",
+     "Colour": "",
+     "Fate": ""
     }
    },
    {
@@ -69,7 +83,9 @@ window.GAME_DATA = {
      "Species": "Demon",
      "Group": "Saja Boys",
      "Role": "Demon / Idol",
-     "Gender": "Male"
+     "Gender": "Male",
+     "Colour": "",
+     "Fate": ""
     }
    },
    {
@@ -78,7 +94,9 @@ window.GAME_DATA = {
      "Species": "Demon",
      "Group": "Saja Boys",
      "Role": "Demon / Idol",
-     "Gender": "Male"
+     "Gender": "Male",
+     "Colour": "",
+     "Fate": ""
     }
    },
    {
@@ -87,7 +105,9 @@ window.GAME_DATA = {
      "Species": "Demon",
      "Group": "Demon Realm",
      "Role": "Demon King",
-     "Gender": "Male"
+     "Gender": "Male",
+     "Colour": "",
+     "Fate": ""
     }
    },
    {
@@ -96,7 +116,9 @@ window.GAME_DATA = {
      "Species": "Human",
      "Group": "Hunters",
      "Role": "Mentor",
-     "Gender": "Female"
+     "Gender": "Female",
+     "Colour": "",
+     "Fate": "Alive"
     }
    },
    {
@@ -105,7 +127,9 @@ window.GAME_DATA = {
      "Species": "Human",
      "Group": "HUNTR/X team",
      "Role": "Manager",
-     "Gender": "Male"
+     "Gender": "Male",
+     "Colour": "",
+     "Fate": "Alive"
     }
    },
    {
@@ -114,7 +138,9 @@ window.GAME_DATA = {
      "Species": "Human",
      "Group": "Other",
      "Role": "Healer",
-     "Gender": "Male"
+     "Gender": "Male",
+     "Colour": "",
+     "Fate": ""
     }
    },
    {
@@ -123,7 +149,9 @@ window.GAME_DATA = {
      "Species": "Animal",
      "Group": "Other",
      "Role": "Messenger",
-     "Gender": "Male"
+     "Gender": "Male",
+     "Colour": "Blue",
+     "Fate": "Alive"
     }
    },
    {
@@ -132,7 +160,9 @@ window.GAME_DATA = {
      "Species": "Animal",
      "Group": "Other",
      "Role": "Messenger",
-     "Gender": "Female"
+     "Gender": "Female",
+     "Colour": "Black / White",
+     "Fate": "Alive"
     }
    }
   ]
@@ -198,6 +228,7 @@ window.GAME_DATA = {
    "assets/pictures/Zoey/placeholder-2.svg"
   ]
  },
+ "portraits": {},
  "emojis": {
   "Rumi": "💜 🗡️ 🎤 👑 🌙 🎶 🤫",
   "Mira": "❤️ 💃 🔱 😎 💄 ✨",

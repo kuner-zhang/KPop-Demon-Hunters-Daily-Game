@@ -26,6 +26,10 @@ Adding or removing options (a character, a script line, a song…) makes a new o
 
 Add `?date=YYYY-MM-DD` to a page's URL to preview another day.
 
+### Infinite mode
+
+Every page has a **Daily | Infinite** switch under its title (it adds `?mode=infinite` to the URL). In Infinite mode each game picks at random, with no repeat rules. **New one ↻** gives a fresh one, whether you've finished or want to skip. Progress isn't saved and there's no share button, and links keep you in Infinite mode until you switch back. Daily progress is never touched.
+
 ---
 
 ## `data/characters.csv` — characters and their boxes
@@ -112,6 +116,10 @@ Images for the site itself, using these file names (any image type, all optional
 | `card-character`, `card-quote`, `card-song`, `card-picture`, `card-emoji` | Picture on that game's card on the home page (replaces the emoji) |
 
 So e.g. `assets/site/background.jpg` or `assets/site/card-song.png`. See `assets/site/README.txt` for tips.
+
+## `assets/portraits/` — character game pictures
+
+One picture per character, named exactly like the character in `characters.csv` (or one of their `_Script Names`), e.g. `assets/portraits/Rumi.png`. Any image type works. It's shown in the character game's first box, with the name underneath. Characters without one show their initials. Square pictures look best (they're cropped to a square). Use different pictures from `assets/pictures/`, or the character game gives the picture game away.
 
 ## `assets/pictures/<Character Name>/` — pictures
 
