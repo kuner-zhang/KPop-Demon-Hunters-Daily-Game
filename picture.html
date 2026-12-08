@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Picture · KPop Demon Hunters Daily</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">KPop Demon Hunters <span>Daily</span></a>
+    <nav class="site-nav">
+      <a href="index.html">Home</a>
+      <a href="character.html">Character</a>
+      <a href="quote.html">Quote</a>
+      <a href="song.html">Song</a>
+      <a href="picture.html" aria-current="page">Picture</a>
+      <a href="emoji.html">Emoji</a>
+    </nav>
+  </header>
+  <main>
+    <h1 class="game-title">Picture <span class="mono" data-puzzle-no style="font-size:.5em;color:var(--muted)"></span></h1>
+    <p class="game-sub">Who is this? Every wrong guess zooms the picture out.</p>
+    <div id="result" hidden></div>
+    <div id="game"></div>
+  </main>
+
+  <script src="data/generated.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/picture.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# KPop Demon Hunters script — one spoken line per line, in the form:
+#   SPEAKER NAME, difficulty: what they say
+#
+# - difficulty is  e  (easy),  h  (hard) or  b  (both). The quote game has an Easy/Hard
+#   toggle, and each difficulty gets its own quote every day.
+#     RUMI, e: an easy, well-known line
+#     RUMI, h: a harder, more obscure line
+#     RUMI, b: a line that can be used for either difficulty
+#   A "b" line is never today's easy AND today's hard quote at the same time.
+# - A line with no difficulty (RUMI: ...) isn't used in the quote game, but can
+#   still appear as the clue in the character game.
+# - The speaker name must match a Name in characters.csv, or one of the names in
+#   that character's "_Script Names" column (case doesn't matter).
+# - Lines that don't contain "SPEAKER:" are ignored, so scene headings and
+#   stage directions on their own lines are fine to leave in.
+# - (Parenthetical) and [bracketed] directions inside a line are removed.
+# - Lines starting with # are comments.
+# Replace everything below with lines from the movie.
+# The lines below are placeholders so the quote game has something to show.
+
+RUMI, e: Placeholder easy line for Rumi, replace it with a real line from the movie.
+MIRA, e: Placeholder easy line for Mira, replace it with a real line from the movie.
+ZOEY, b: Placeholder line for Zoey that can be used for either difficulty.
+JINU, b: Placeholder line for Jinu that can be used for either difficulty.
+CELINE, h: Placeholder hard line for Celine, replace it with a real line from the movie.
+GWI-MA, h: Placeholder hard line for Gwi-Ma, replace it with a real line from the movie.
+
+INT. RECORDING STUDIO - NIGHT
+Scene headings and stage directions like these are ignored.

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KPop Demon Hunters Daily</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">KPop Demon Hunters <span>Daily</span></a>
+    <nav class="site-nav">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="character.html">Character</a>
+      <a href="quote.html">Quote</a>
+      <a href="song.html">Song</a>
+      <a href="picture.html">Picture</a>
+      <a href="emoji.html">Emoji</a>
+    </nav>
+  </header>
+  <main>
+    <h1 class="game-title">KPop Demon Hunters Daily</h1>
+    <p class="game-sub">Five new puzzles every day · Puzzle <span data-puzzle-no></span></p>
+    <div class="hub" id="hub"></div>
+  </main>
+
+  <script src="data/generated.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    const games = [
+      { id: 'character', href: 'character.html', icon: '🗡️', name: 'Character', desc: 'Guess the character. Each guess shows which traits match.' },
+      { id: 'quote', href: 'quote.html', icon: '💬', name: 'Who Said It?', desc: 'Read a line from the movie and name who said it. Easy and Hard modes.' },
+      { id: 'song', href: 'song.html', icon: '🎤', name: 'Song', desc: 'Name the song from a tiny snippet. Each miss plays more.' },
+      { id: 'picture', href: 'picture.html', icon: '🔍', name: 'Picture', desc: 'Name the character from a zoomed-in picture.' },
+      { id: 'emoji', href: 'emoji.html', icon: '😀', name: 'Emoji', desc: 'Name the character from emojis. Each miss reveals another.' },
+    ];
+    const hub = document.getElementById('hub');
+    const describe = (s) => (!s ? 'Not played yet' : s.done ? (s.won ? 'Solved today ✓' : 'Missed today ✗') : 'In progress…');
+    for (const g of games) {
+      let status, cls = '';
+      if (g.id === 'quote') {
+        // Easy and Hard are tracked separately.
+        const mark = (s) => (!s ? '–' : s.done ? (s.won ? '✓' : '✗') : '…');
+        status = `Easy ${mark(KDH.load('quote-easy'))}  ·  Hard ${mark(KDH.load('quote-hard'))}`;
+      } else {
+        const s = KDH.load(g.id);
+        status = describe(s);
+        cls = s && s.done ? (s.won ? 'won' : 'lost') : '';
+      }
+      // A picture in assets/site/card-<game>.png replaces the emoji icon.
+      const img = KDH.siteImage(`card-${g.id}`);
+      hub.append(
+        KDH.el('a', { class: `hub-card ${img ? 'has-img' : ''}`, href: g.href + location.search },
+          img
+            ? KDH.el('img', { class: 'card-img', src: img, alt: '' })
+            : KDH.el('span', { class: 'icon', 'aria-hidden': 'true' }, g.icon),
+          KDH.el('h2', {}, g.name),
+          KDH.el('p', {}, g.desc),
+          KDH.el('span', { class: `status ${cls}` }, status))
+      );
+    }
+  </script>
+</body>
+</html>

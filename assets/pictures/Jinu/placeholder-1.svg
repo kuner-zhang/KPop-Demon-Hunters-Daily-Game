@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(255,60%,15%)"/><stop offset="1" stop-color="hsl(315,70%,40%)"/></linearGradient></defs>
+<rect width="1200" height="800" fill="url(#g)"/>
+<circle cx="665" cy="269" r="112" fill="hsl(280,78%,48%)" opacity="0.79"/>
+<circle cx="427" cy="219" r="108" fill="hsl(286,84%,43%)" opacity="0.73"/>
+<circle cx="421" cy="777" r="105" fill="hsl(276,85%,37%)" opacity="0.90"/>
+<circle cx="974" cy="200" r="80" fill="hsl(216,63%,63%)" opacity="0.78"/>
+<circle cx="446" cy="202" r="138" fill="hsl(217,70%,54%)" opacity="0.77"/>
+<circle cx="837" cy="497" r="92" fill="hsl(304,74%,57%)" opacity="0.46"/>
+<circle cx="1068" cy="221" r="107" fill="hsl(255,68%,38%)" opacity="0.89"/>
+<circle cx="187" cy="401" r="32" fill="hsl(306,56%,36%)" opacity="0.71"/>
+<circle cx="700" cy="745" r="34" fill="hsl(226,72%,42%)" opacity="0.77"/>
+<circle cx="566" cy="172" r="85" fill="hsl(231,56%,60%)" opacity="0.60"/>
+<circle cx="781" cy="257" r="64" fill="hsl(295,78%,64%)" opacity="0.51"/>
+<circle cx="243" cy="519" r="97" fill="hsl(304,60%,69%)" opacity="0.62"/>
+<circle cx="297" cy="798" r="28" fill="hsl(311,66%,49%)" opacity="0.75"/>
+<circle cx="114" cy="759" r="10" fill="hsl(309,88%,49%)" opacity="0.56"/>
+<circle cx="978" cy="83" r="100" fill="hsl(273,67%,66%)" opacity="0.74"/>
+<circle cx="931" cy="468" r="55" fill="hsl(273,72%,51%)" opacity="0.46"/>
+<circle cx="1021" cy="123" r="32" fill="hsl(255,84%,45%)" opacity="0.58"/>
+<circle cx="441" cy="45" r="51" fill="hsl(236,59%,61%)" opacity="0.53"/>
+<circle cx="216" cy="5" r="134" fill="hsl(227,80%,36%)" opacity="0.64"/>
+<circle cx="245" cy="74" r="114" fill="hsl(284,89%,46%)" opacity="0.84"/>
+<circle cx="627" cy="467" r="38" fill="hsl(241,65%,55%)" opacity="0.62"/>
+<circle cx="133" cy="759" r="16" fill="hsl(313,79%,50%)" opacity="0.87"/>
+<circle cx="195" cy="295" r="47" fill="hsl(216,52%,69%)" opacity="0.50"/>
+<circle cx="599" cy="351" r="40" fill="hsl(253,71%,70%)" opacity="0.70"/>
+<circle cx="1024" cy="510" r="132" fill="hsl(280,62%,58%)" opacity="0.88"/>
+<circle cx="1081" cy="488" r="112" fill="hsl(270,77%,68%)" opacity="0.53"/>
+<circle cx="592" cy="640" r="19" fill="hsl(242,69%,40%)" opacity="0.48"/>
+<circle cx="56" cy="754" r="133" fill="hsl(253,52%,51%)" opacity="0.67"/>
+<circle cx="217" cy="232" r="82" fill="hsl(255,83%,46%)" opacity="0.83"/>
+<circle cx="1183" cy="23" r="89" fill="hsl(314,82%,69%)" opacity="0.78"/>
+<circle cx="180" cy="279" r="64" fill="hsl(281,87%,51%)" opacity="0.56"/>
+<circle cx="894" cy="61" r="77" fill="hsl(247,59%,47%)" opacity="0.88"/>
+<circle cx="780" cy="742" r="58" fill="hsl(275,64%,54%)" opacity="0.56"/>
+<circle cx="715" cy="255" r="59" fill="hsl(268,83%,60%)" opacity="0.74"/>
+<circle cx="112" cy="784" r="55" fill="hsl(295,77%,49%)" opacity="0.55"/>
+<circle cx="528" cy="643" r="47" fill="hsl(253,83%,42%)" opacity="0.55"/>
+<circle cx="621" cy="462" r="78" fill="hsl(300,89%,56%)" opacity="0.71"/>
+<circle cx="203" cy="19" r="15" fill="hsl(249,77%,51%)" opacity="0.54"/>
+<circle cx="1018" cy="148" r="15" fill="hsl(306,59%,44%)" opacity="0.75"/>
+<circle cx="255" cy="102" r="46" fill="hsl(244,90%,62%)" opacity="0.44"/>
+<circle cx="579" cy="23" r="70" fill="hsl(304,72%,35%)" opacity="0.49"/>
+<circle cx="456" cy="392" r="88" fill="hsl(304,79%,62%)" opacity="0.80"/>
+<circle cx="1177" cy="489" r="119" fill="hsl(245,76%,64%)" opacity="0.47"/>
+<circle cx="378" cy="367" r="69" fill="hsl(271,61%,45%)" opacity="0.60"/>
+<circle cx="970" cy="456" r="30" fill="hsl(275,90%,55%)" opacity="0.76"/>
+<circle cx="91" cy="558" r="30" fill="hsl(220,71%,63%)" opacity="0.59"/>
+<circle cx="467" cy="474" r="34" fill="hsl(296,65%,68%)" opacity="0.61"/>
+<circle cx="1012" cy="737" r="26" fill="hsl(261,86%,41%)" opacity="0.53"/>
+<circle cx="355" cy="354" r="26" fill="hsl(239,90%,52%)" opacity="0.45"/>
+<circle cx="1165" cy="287" r="35" fill="hsl(297,74%,65%)" opacity="0.65"/>
+<circle cx="550" cy="716" r="88" fill="hsl(287,55%,54%)" opacity="0.87"/>
+<circle cx="800" cy="84" r="80" fill="hsl(267,50%,35%)" opacity="0.58"/>
+<circle cx="221" cy="469" r="114" fill="hsl(307,76%,70%)" opacity="0.83"/>
+<circle cx="1033" cy="63" r="118" fill="hsl(313,73%,55%)" opacity="0.66"/>
+<circle cx="1050" cy="447" r="59" fill="hsl(227,68%,56%)" opacity="0.77"/>
+<circle cx="338" cy="642" r="52" fill="hsl(264,61%,64%)" opacity="0.89"/>
+<circle cx="395" cy="341" r="103" fill="hsl(245,64%,57%)" opacity="0.78"/>
+<circle cx="686" cy="726" r="46" fill="hsl(252,66%,35%)" opacity="0.64"/>
+<circle cx="506" cy="339" r="64" fill="hsl(315,74%,56%)" opacity="0.53"/>
+<circle cx="268" cy="214" r="119" fill="hsl(264,88%,69%)" opacity="0.42"/>
+<text x="600" y="400" font-family="Arial Black, Impact, sans-serif" font-size="88" fill="#fff" text-anchor="middle" dominant-baseline="middle" stroke="#000" stroke-width="3" paint-order="stroke">Jinu</text>
+<text x="600" y="500" font-family="Arial, sans-serif" font-size="36" fill="#fff" text-anchor="middle" opacity=".85">placeholder 1 — replace me</text>
+</svg>

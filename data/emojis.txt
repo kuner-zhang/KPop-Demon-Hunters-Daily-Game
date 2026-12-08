@@ -1,0 +1,25 @@
+# Emoji game — one character per line, in the form:
+#   CHARACTER NAME: emoji emoji emoji ...
+#
+# - Paste in as many emojis as you like for each character. Spaces between them
+#   are optional (💜🗡️🎤 and 💜 🗡️ 🎤 both work).
+# - Each day, the game picks a character, takes a random 5 of their emojis, and
+#   shows them one at a time in a random order. Give each character at least 5.
+# - The name must match a Name in characters.csv (or one of their _Script Names).
+# - Lines starting with # are comments.
+# These are starter sets: change them however you like.
+
+Rumi: 💜 🗡️ 🎤 👑 🌙 🎶 🤫
+Mira: ❤️ 💃 🔱 😎 💄 ✨
+Zoey: 🖤 ✍️ 🎧 🔪 🐣 😆
+Jinu: 😈 🎤 💔 🐯 🎵 🖤
+Abby: 💪 😈 🎤 🔥 😏
+Baby Saja: 🍼 😈 🎤 🥺 ✨
+Mystery Saja: ❓ 🕶️ 😈 🎤 🤫
+Romance Saja: 🌹 💘 😈 🎤 😘
+Gwi-Ma: 👹 🔥 🌑 👑 ⛓️ 👄
+Celine: 🧘‍♀️ 📿 🛡️ 👩‍🏫 🌿
+Bobby: 📋 📱 💼 😅 ☕
+Healer Han: 🌿 🧪 🍵 👴 🩺
+Derpy: 🐯 😜 ✉️ 💙 🎩
+Sussie: 🐦 ✉️ 🌸 👀 🎩
