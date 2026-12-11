@@ -41,6 +41,9 @@
     .then((blob) => { songUrl = URL.createObjectURL(blob); })
     .catch(() => {})
     .finally(() => { audio.src = songUrl; });
+  // Where today's clip starts in a song that's d seconds long: somewhere random (the same for
+  // everyone today), but never closer than MAX seconds to the end.
+  const clipStartFor = (d) => (isFinite(d) && d > MAX ? startFraction * (d - MAX) : 0);
   let start = 0; // where the snippet starts, in seconds
   let ready = false; // true once the song has loaded enough to play
   let raf = 0; // the running progress-bar animation
@@ -50,7 +53,7 @@
   audio.addEventListener('loadedmetadata', () => {
     const d = audio.duration;
     // Start somewhere random, but never closer than 20 s to the end of the song.
-    start = isFinite(d) && d > MAX ? startFraction * (d - MAX) : 0;
+    start = clipStartFor(d);
     ready = true;
     playBtn.disabled = false;
   });
@@ -150,16 +153,76 @@
     );
   }
 
-  // Shows the result panel, with a player to listen to the song from today's start point.
+  // "1:05" from 65 seconds.
+  const fmt = (t) => `${Math.floor(t / 60)}:${pad2(Math.floor(t % 60))}`;
+  const pad2 = (n) => String(n).padStart(2, '0');
+
+  // The player in the result panel: the whole song from the beginning. The highlighted part of
+  // the bar is today's clip; "Jump to the clip" skips straight to it. Click the bar to move around.
+  function fullPlayer() {
+    const full = new Audio(songUrl);
+    full.preload = 'metadata';
+    let clipAt = 0; // where today's clip starts, once the song's length is known
+    // The parts: ▶ button, the bar (played part + highlighted clip), the time, and the jump button.
+    const btn = el('button', { class: 'btn primary full-play', type: 'button', 'aria-label': 'Play the whole song' }, '▶');
+    const fill = el('div', { class: 'full-fill' });
+    const clip = el('div', { class: 'full-clip', title: "Today's clip" });
+    const bar = el('div', { class: 'full-bar', title: 'Click to jump to that point' }, fill, clip);
+    const time = el('span', { class: 'full-time mono' }, '0:00');
+    const jump = el('button', { class: 'btn', type: 'button', disabled: true }, 'Jump to the clip');
+    const note = el('p', { class: 'full-note' }, el('span', { class: 'full-key' }), "Today's clip");
+
+    // Once the song's length is known: place the highlight on the bar and enable the jump button.
+    full.addEventListener('loadedmetadata', () => {
+      const d = full.duration;
+      clipAt = clipStartFor(d);
+      clip.style.left = `${(clipAt / d) * 100}%`;
+      clip.style.width = `${(Math.min(MAX, d - clipAt) / d) * 100}%`;
+      time.textContent = `0:00 / ${fmt(d)}`;
+      jump.textContent = `Jump to the clip (${fmt(clipAt)})`;
+      jump.disabled = false;
+    });
+    // Fill the bar up to the current position and update the time.
+    function update() {
+      const d = full.duration || 1;
+      fill.style.width = `${(full.currentTime / d) * 100}%`;
+      time.textContent = `${fmt(full.currentTime)} / ${fmt(full.duration || 0)}`;
+    }
+    full.addEventListener('timeupdate', update); // while playing
+    full.addEventListener('seeked', update); // after a jump
+    // Keep the ▶ / ❚❚ button in step with the player.
+    full.addEventListener('play', () => { btn.textContent = '❚❚'; btn.setAttribute('aria-label', 'Pause'); });
+    full.addEventListener('pause', () => { btn.textContent = '▶'; btn.setAttribute('aria-label', 'Play the whole song'); });
+    // ▶ plays (or pauses) from wherever it is: the very beginning at first.
+    btn.addEventListener('click', () => (full.paused ? full.play().catch(() => {}) : full.pause()));
+    // Clicking the bar jumps to that point of the song.
+    bar.addEventListener('click', (e) => {
+      if (!full.duration) return;
+      const r = bar.getBoundingClientRect();
+      full.currentTime = ((e.clientX - r.left) / r.width) * full.duration;
+      update();
+    });
+    // "Jump to the clip": skip to the start of today's clip and play.
+    jump.addEventListener('click', () => {
+      full.currentTime = clipAt;
+      update();
+      full.play().catch(() => {});
+    });
+
+    return el('div', { class: 'full-player' },
+      el('div', { class: 'full-row' }, btn, bar, time), el('div', { class: 'full-row' }, note, jump));
+  }
+
+  // Shows the result panel, with a player for the whole song (see fullPlayer above).
   function finish() {
     stop();
     input.disable();
-    const listen = el('audio', { controls: true, preload: 'metadata', src: songUrl });
-    listen.addEventListener('loadedmetadata', () => { listen.currentTime = start; }, { once: true });
+    const listen = fullPlayer();
     // Squares for the shared result: ⬛ skip, 🟥 wrong, 🟩 right.
     const squares = state.attempts.map((a) => ({ skip: '⬛', wrong: '🟥', right: '🟩' })[a.type]).join('');
     KDH.showResult(resultBox, {
       won: state.won,
+      stats: { game: GAME, tries: state.attempts.length, answer: target.title }, // for the 📊 Stats window
       heading: state.won ? 'Nice ears!' : 'Out of time',
       body: [
         el('p', {}, "Today's song was"),
@@ -216,7 +279,7 @@
   // On page load: draw everything, and show the result straight away if today is already done.
   render();
   if (state.done) {
-    // wait for metadata so the "listen" player starts at today's snippet
+    // wait for the song to load first (so the clip's position is known)
     if (ready) finish();
     else {
       audio.addEventListener('loadedmetadata', finish, { once: true });

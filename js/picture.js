@@ -101,6 +101,7 @@
     const squares = '🟥'.repeat(state.wrong.length) + (state.won ? '🟩' : '') + '⬜'.repeat(LEVELS.length - used);
     KDH.showResult(resultBox, {
       won: state.won,
+      stats: { game: GAME, tries: state.wrong.length + (state.won ? 1 : 0), answer: targetName }, // for 📊 Stats
       heading: state.won ? 'Sharp eyes!' : 'Not this time',
       body: [
         el('p', {}, 'It was'),

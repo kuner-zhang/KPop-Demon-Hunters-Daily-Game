@@ -80,6 +80,7 @@
     const squares = '🟥'.repeat(n) + (state.won ? '🟩' : '') + '⬜'.repeat(maxGuesses - n - (state.won ? 1 : 0));
     KDH.showResult(resultBox, {
       won: state.won,
+      stats: { game: GAME, tries: state.wrong.length + (state.won ? 1 : 0), answer: targetName }, // for 📊 Stats
       heading: state.won ? 'You got it!' : 'Not this time',
       body: [
         el('p', {}, 'It was'),

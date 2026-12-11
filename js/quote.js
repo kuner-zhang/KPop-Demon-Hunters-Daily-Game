@@ -119,6 +119,7 @@
       const n = state.wrong.length;
       KDH.showResult(resultBox, {
         won: state.won,
+        stats: { game: GAME, tries: state.wrong.length + (state.won ? 1 : 0), answer: target.speaker }, // for 📊 Stats
         heading: state.won ? 'Correct!' : 'Better luck tomorrow',
         body: [
           el('p', {}, 'This line was said by'),

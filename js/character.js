@@ -133,6 +133,7 @@
       .join('\n');
     KDH.showResult(resultBox, {
       won: true,
+      stats: { game: GAME, tries: n, answer: target.name }, // for the 📊 Stats window
       heading: 'You found them!',
       body: [
         el('p', { class: 'answer' }, target.name),

@@ -30,6 +30,10 @@ Add `?date=YYYY-MM-DD` to a page's URL to preview another day.
 
 Every page has a **Daily | Infinite** switch under its title (it adds `?mode=infinite` to the URL). In Infinite mode each game picks at random, with no repeat rules. **New one ↻** gives a fresh one, whether you've finished or want to skip. Progress isn't saved and there's no share button, and links keep you in Infinite mode until you switch back. Daily progress is never touched.
 
+### Stats
+
+Each game page has a **📊 Stats** button: games played, win %, current and best streak, a chart of how many guesses the wins took, and a list of every previous day (date, answer, result). Only daily games count. Stats are saved in the player's own browser (like progress), so they don't carry over to another device or browser. The code is in the Stats section of `js/common.js`.
+
 ---
 
 ## `data/characters.csv` — characters and their boxes

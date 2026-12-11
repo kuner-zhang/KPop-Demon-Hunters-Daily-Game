@@ -242,6 +242,129 @@
     } catch {} // storage blocked (e.g. private browsing): the game still works, it just isn't saved
   }
 
+  // ---------- Stats ----------
+  // Every finished daily game is recorded in the browser under "kdh:stats:<game>", one entry per day:
+  //   { "2026-12-08": { won: true, tries: 3, answer: "Rumi" }, ... }
+  // (tries = guesses used, or song levels used). Infinite mode games aren't recorded.
+  // The "📊 Stats" button on each game page shows them (showStats below).
+  const statsKey = (gameId) => `kdh:stats:${gameId}`;
+  // How many tries a day's saved progress used (each game saves its progress a bit differently).
+  function triesOf(s) {
+    if (Array.isArray(s.guesses)) return s.guesses.length; // character: every guess, the right one included
+    if (Array.isArray(s.attempts)) return s.attempts.length; // song: skips and guesses
+    return (s.wrong || []).length + (s.won ? 1 : 0); // quote, picture, emoji: wrong guesses (+ the right one)
+  }
+  // Records today's result for a game (called by showResult when a game ends).
+  function record(gameId, result) {
+    if (INFINITE) return;
+    try {
+      const all = JSON.parse(localStorage.getItem(statsKey(gameId))) || {};
+      all[todayKey()] = result;
+      localStorage.setItem(statsKey(gameId), JSON.stringify(all));
+    } catch {} // storage blocked: no stats
+  }
+  // Every recorded day for a game: { date: { won, tries, answer } }.
+  function readStats(gameId) {
+    let days = {};
+    try { days = JSON.parse(localStorage.getItem(statsKey(gameId))) || {}; } catch {}
+    // Days finished before stats existed: worked out from that day's saved progress (answer unknown).
+    try {
+      const prefix = `kdh:${gameId}:`;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || '';
+        const date = k.startsWith(prefix) ? k.slice(prefix.length) : '';
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || days[date]) continue;
+        const s = JSON.parse(localStorage.getItem(k));
+        if (s && s.done) days[date] = { won: !!s.won, tries: triesOf(s) };
+      }
+    } catch {}
+    return days;
+  }
+  // The totals: games played, wins, current and best streak (wins on back-to-back days), and how
+  // many wins took 1 try, 2 tries...
+  function summarise(days) {
+    const dates = Object.keys(days).sort();
+    const wonOn = new Map(dates.map((d) => [dayIndex(d), days[d].won])); // day number -> won?
+    let best = 0, run = 0, prev = null;
+    for (const d of dates) {
+      const i = dayIndex(d);
+      run = days[d].won ? (run && i === prev + 1 ? run + 1 : 1) : 0;
+      best = Math.max(best, run);
+      prev = i;
+    }
+    // Current streak: count back from today (or from yesterday, if today isn't finished yet).
+    let current = 0, i = dayIndex();
+    if (!wonOn.has(i)) i--;
+    while (wonOn.get(i) === true) { current++; i--; }
+    const dist = {};
+    for (const d of dates) if (days[d].won) dist[days[d].tries] = (dist[days[d].tries] || 0) + 1;
+    const wins = dates.filter((d) => days[d].won).length;
+    return { dates, played: dates.length, wins, current, best, dist };
+  }
+  // "Tue 8 Dec" from "2026-12-08".
+  function niceDate(key) {
+    const [y, m, d] = key.split('-').map(Number);
+    return new Date(Date.UTC(y, m - 1, d))
+      .toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  }
+  // One game's stats: four totals, a bar chart of tries, then every previous day (newest first).
+  function statsSection(gameId, label) {
+    const days = readStats(gameId);
+    const s = summarise(days);
+    const word = gameId === 'song' ? ['try', 'tries'] : ['guess', 'guesses'];
+    const tries = (n) => `${n} ${n === 1 ? word[0] : word[1]}`;
+    const total = (n, what) => el('div', { class: 'stat' }, el('b', {}, String(n)), el('span', {}, what));
+    const losses = s.played - s.wins;
+    const most = Math.max(1, losses, ...Object.values(s.dist)); // the longest bar
+    // One bar of the chart: its width shows how many games ended that way.
+    const bar = (name, n, cls) => el('div', { class: 'dist-row' },
+      el('span', { class: 'dist-label' }, name),
+      el('div', { class: `dist-bar ${cls}`, style: `width: ${Math.max(8, (n / most) * 100)}%` }, String(n)));
+    const triesSeen = Object.keys(s.dist).map(Number);
+    const maxTries = Math.max(0, ...triesSeen);
+    return el('section', { class: 'stats-game' },
+      label && el('h3', {}, label),
+      el('div', { class: 'stat-totals' },
+        total(s.played, 'Played'),
+        total(s.played ? Math.round((s.wins / s.played) * 100) : 0, 'Win %'),
+        total(s.current, 'Current streak'),
+        total(s.best, 'Best streak')),
+      s.played
+        ? [
+            el('h4', {}, `Wins by number of ${word[1]}`),
+            el('div', { class: 'dist' },
+              ...Array.from({ length: maxTries }, (_, k) => bar(String(k + 1), s.dist[k + 1] || 0, 'won')),
+              losses > 0 && bar('✗', losses, 'lost')), // the losses bar, if there are any
+            el('h4', {}, 'Previous days'),
+            el('ol', { class: 'history' },
+              ...s.dates.slice().reverse().map((d) => {
+                const r = days[d];
+                return el('li', { class: r.won ? 'won' : 'lost' },
+                  el('span', { class: 'h-date' }, `${dayIndex(d) >= 0 ? `#${dayIndex(d) + 1} · ` : ''}${niceDate(d)}`), // puzzle # and date
+                  el('span', { class: 'h-answer' }, r.answer || ''),
+                  el('span', { class: 'h-result' }, r.won ? `✓ ${tries(r.tries)}` : '✗ missed'));
+              })),
+          ]
+        : el('p', { class: 'stats-empty' }, 'No finished daily games yet.'));
+  }
+  // Opens the stats window for this page's game (both difficulties on the quote page).
+  function showStats() {
+    const page = pageId();
+    const parts = page === 'quote' ? [['quote-easy', 'Easy'], ['quote-hard', 'Hard']] : [[page, '']];
+    const close = () => dlg.close();
+    const dlg = el('dialog', { class: 'stats' },
+      el('div', { class: 'stats-inner' },
+        el('div', { class: 'stats-top' },
+          el('h2', {}, 'Your stats'),
+          el('button', { class: 'link-btn', type: 'button', onclick: close }, 'Close ✕')),
+        ...parts.map(([id, label]) => statsSection(id, label)),
+        el('p', { class: 'stats-note' }, "Saved in this browser only. Infinite mode games aren't counted.")));
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); }); // click outside the box
+    dlg.addEventListener('close', () => dlg.remove());
+    document.body.append(dlg);
+    dlg.showModal();
+  }
+
   // ---------- DOM ----------
   // el() builds a piece of the page. el('p', { class: 'note' }, 'Hello') makes <p class="note">Hello</p>.
   //  - attrs: the element's attributes. 'class' and 'style' are set directly; names starting with
@@ -445,7 +568,9 @@
   //  - heading: the big title, e.g. "You found them!"
   //  - body: extra lines under the heading (the answer, number of guesses...)
   //  - shareText: what "Share result" copies
-  function showResult(container, { won, heading, body = [], shareText }) {
+  //  - stats: { game, tries, answer } to record for the 📊 Stats window
+  function showResult(container, { won, heading, body = [], shareText, stats }) {
+    if (stats) record(stats.game, { won: !!won, tries: stats.tries, answer: stats.answer });
     const timer = el('span', { class: 'mono' });
     const panel = el(
       'section',
@@ -494,11 +619,13 @@
       'aria-pressed': String(INFINITE === infinite),
       onclick: () => { if (INFINITE !== infinite) location.href = modeUrl(location.href, infinite); },
     }, label);
-    // The switch, and (on game pages in Infinite mode) the "New one" button next to it.
+    // The switch, and (on game pages) the "New one" button in Infinite mode and the Stats button.
+    const gamePage = !!document.getElementById('game');
     const bar = el('div', { class: 'play-mode' },
       el('div', { class: 'mode-toggle', role: 'group', 'aria-label': 'Play mode' }, btn('Daily', false), btn('Infinite ∞', true)),
-      INFINITE && document.getElementById('game') &&
-        el('button', { class: 'btn', type: 'button', onclick: reroll, title: 'Skip to a new random one' }, 'New one ↻'));
+      INFINITE && gamePage &&
+        el('button', { class: 'btn', type: 'button', onclick: reroll, title: 'Skip to a new random one' }, 'New one ↻'),
+      gamePage && el('button', { class: 'btn', type: 'button', onclick: showStats, title: 'Your results on previous days' }, '📊 Stats'));
     sub.after(bar);
     // Keep Infinite mode when moving between pages.
     if (INFINITE) {
@@ -549,6 +676,7 @@
     dailyPick,
     dailyQuotes,
     infinite: INFINITE,
+    showStats,
     dailyRng,
     load,
     save,
